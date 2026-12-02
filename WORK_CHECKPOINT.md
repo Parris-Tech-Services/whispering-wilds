@@ -58,3 +58,10 @@ Update this checkpoint at start, each milestone, before switching tasks and duri
 - **Live URL:** https://whispering-wilds-seven.vercel.app . Current matched script, not full commit identity: other runtime assets may differ if host release differs. Full performance/physical Android audio, all Game300, natural-length no-fixture gameplay not proven.
 - No generated speech, new MP3, story edit or actual game save mutation performed outside disposable browser contexts. Only original task 014.1 and triage updated. Original parent 014 remains open for 014.2 and 014.3.
 - **Next exact item:** 014.2 negative/unearned dialogue under normal gameplay, then 017.1 preservation of save state. Check release/progress independently, use regression tests, update ParrisVoiceBank mirror only on proof.
+
+
+### 2026-12-02 — owner-reported startup crash, cross-cutting regression
+
+- Status: IN_PROGRESS (not an audio checklist closure). Agent: ChatGPT; baseline `2bcbe46a33eb209906071f445a6e554b8decbb3c`; target: main, requested GitHub Pages URL.
+- Root cause: five unterminated `preload="none` audio attributes consume the subsequent classic JavaScript script during HTML tokenisation, so `window.areHintsEnabled()` is absent when Python starts the tutorial. Repair all five closing quotes; no quest, save or audio asset changes.
+- Regression tests: HTML parser must see five audio elements, settings and voices scripts; Node syntax check; real fresh browser tutorial with hints enabled and disabled, submit look and reach step 2. CI verifies local then deployed index byte identity and hosted browser. Pending CI; no runtime success claimed yet. No paid resources. Existing next audio task 014.2 unchanged.

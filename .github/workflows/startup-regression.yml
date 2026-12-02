@@ -1,0 +1,47 @@
+name: Whispering Wilds startup regression
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'tests/test_startup.py', 'tests/startup.browser.cjs', '.github/workflows/startup-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: node --check voices.js && node --check tests/startup.browser.cjs
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: Local browser tutorial
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 >/tmp/ww-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/index.html -o /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/startup.browser.cjs
+      - name: Verify deployed Pages source and fresh browser tutorial
+        env:
+          WW_BASE_URL: https://parris-tech-services.github.io/whispering-wilds/
+        run: |
+          for attempt in $(seq 1 45); do
+            if curl -fsS "${WW_BASE_URL}index.html?revision=${GITHUB_SHA}" -o /tmp/ww-deployed.html && cmp -s index.html /tmp/ww-deployed.html; then
+              echo "Deployed index.html matches checked-out source"
+              node tests/startup.browser.cjs
+              exit $?
+            fi
+            sleep 5
+          done
+          echo "Pages deployment did not match tested source within bounded verification window"
+          exit 1
